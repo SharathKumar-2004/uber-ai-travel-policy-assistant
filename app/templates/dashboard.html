@@ -1,0 +1,1283 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ active_page|title }} | Travel Intelligence{% endblock %}
+
+{% block page_name %}
+{{ active_page|replace('_', ' ')|title }}
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ================================================= -->
+<!-- EMPLOYEE MANAGEMENT -->
+<!-- ================================================= -->
+
+{% if active_page == "employees" %}
+
+<div class="page-heading">
+    <h1>Employee Management</h1>
+    <p>Verify employee eligibility for corporate travel.</p>
+</div>
+
+<div class="placeholder-card" style="display:block;text-align:left;">
+
+    <h2>Employee Eligibility Check</h2>
+
+    <p style="color:#64748b;margin:10px 0 25px;">
+        Enter an employee ID to check their travel eligibility.
+    </p>
+
+    <form id="eligibility-form">
+
+        <label for="employee-id">Employee ID</label>
+
+        <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;">
+
+            <input
+                type="text"
+                id="employee-id"
+                placeholder="Example: EMP002"
+                required
+                style="padding:13px;border:1px solid #ddd;border-radius:8px;flex:1;min-width:180px;"
+            >
+
+            <button type="submit"
+                style="background:#2563eb;color:white;border:0;padding:13px 22px;border-radius:8px;cursor:pointer;">
+                Check Eligibility
+            </button>
+
+        </div>
+
+    </form>
+
+    <div id="eligibility-result" style="margin-top:25px;"></div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- AI TRAVEL ASSISTANT -->
+<!-- ================================================= -->
+
+{% elif active_page == "assistant" %}
+
+<div class="page-heading">
+    <h1>AI Travel & Policy Assistant</h1>
+    <p>Ask questions about corporate travel policies and reimbursements.</p>
+</div>
+
+<div class="placeholder-card" style="display:block;text-align:left;min-height:500px;">
+
+    <div id="chat-messages"
+         style="height:350px;overflow-y:auto;padding:15px;">
+
+        <div style="background:#f1f5f9;padding:15px;border-radius:10px;margin-bottom:15px;">
+            <strong>Travel Assistant</strong>
+            <p>Hello! I can help you understand company travel policies, eligibility and reimbursement rules.</p>
+        </div>
+
+    </div>
+
+    <form id="chat-form"
+          style="display:flex;gap:10px;margin-top:20px;">
+
+        <input
+            type="text"
+            id="question"
+            placeholder="Ask about travel policies..."
+            required
+            style="flex:1;padding:14px;border:1px solid #ddd;border-radius:8px;"
+        >
+
+        <button type="submit"
+                style="background:#2563eb;color:white;border:none;padding:12px 22px;border-radius:8px;cursor:pointer;">
+            Send
+        </button>
+
+    </form>
+
+    <p id="chat-status" style="margin-top:12px;color:#64748b;"></p>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- TRAVEL REQUESTS -->
+<!-- ================================================= -->
+
+{% elif active_page == "travel" %}
+
+<div class="travel-page">
+
+    <div class="travel-header">
+        <h1>Travel Requests</h1>
+        <p>Create and manage employee business travel requests.</p>
+    </div>
+
+    <div class="travel-form-card">
+
+        <h2>New Travel Request</h2>
+
+        <p style="color:#64748b;margin:8px 0 25px;font-size:13px;">
+            Enter the details of the proposed business trip.
+        </p>
+
+        <form id="travel-form">
+
+            <div class="travel-form-grid">
+
+                <div class="travel-field">
+                    <label for="travel-employee-id">Employee ID</label>
+                    <input
+                        type="text"
+                        id="travel-employee-id"
+                        placeholder="Example: EMP002"
+                        required
+                    >
+                </div>
+
+                <div class="travel-field">
+                    <label for="travel-destination">Destination</label>
+                    <input
+                        type="text"
+                        id="travel-destination"
+                        placeholder="Enter destination"
+                        required
+                    >
+                </div>
+
+                <div class="travel-field">
+                    <label for="travel-country">Country</label>
+                    <select id="travel-country" required>
+                        <option value="">Select country</option>
+                        <option value="India">India</option>
+                        <option value="USA">USA</option>
+                    </select>
+                </div>
+
+                <div class="travel-field">
+                    <label for="travel-amount">Estimated Amount</label>
+                    <input
+                        type="number"
+                        id="travel-amount"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter amount"
+                        required
+                    >
+                </div>
+
+                <div class="travel-field">
+                    <label for="travel-purpose">Purpose</label>
+                    <input
+                        type="text"
+                        id="travel-purpose"
+                        placeholder="Business meeting, client visit..."
+                        required
+                    >
+                </div>
+
+                <div class="travel-field">
+                    <label for="travel-date">Travel Date</label>
+                    <input
+                        type="date"
+                        id="travel-date"
+                    >
+                </div>
+
+            </div>
+
+            <button class="travel-submit" type="submit">
+                Submit Travel Request
+            </button>
+
+            <div id="travel-result" style="margin-top:15px;"></div>
+
+        </form>
+
+    </div>
+
+    <div class="travel-table-card">
+
+        <h2>Submitted Travel Requests</h2>
+
+        <p style="color:#64748b;font-size:13px;margin:8px 0 20px;">
+            View previously submitted travel requests.
+        </p>
+
+        <div id="travel-request-list">
+            Loading requests...
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- REIMBURSEMENTS -->
+<!-- ================================================= -->
+
+{% elif active_page == "reimbursements" %}
+
+<div class="page-heading">
+    <h1>Reimbursement Management</h1>
+    <p>Calculate employee travel reimbursement according to company policy.</p>
+</div>
+
+<div class="placeholder-card" style="display:block;text-align:left;">
+
+    <h2>Reimbursement Calculator</h2>
+
+    <p style="color:#64748b;margin:10px 0 25px;">
+        Enter the expense details to calculate the reimbursement.
+    </p>
+
+    <form id="reimbursement-form">
+
+        <label for="reimbursement-employee">Employee ID</label>
+
+        <input type="text"
+            id="reimbursement-employee"
+            placeholder="Example: EMP002"
+            required
+            style="display:block;width:100%;padding:13px;margin:10px 0 20px;border:1px solid #ddd;border-radius:8px;">
+
+        <label for="reimbursement-country">Country</label>
+
+        <select id="reimbursement-country" required
+            style="display:block;width:100%;padding:13px;margin:10px 0 20px;border:1px solid #ddd;border-radius:8px;">
+
+            <option value="">Select country</option>
+            <option value="India">India</option>
+            <option value="USA">USA</option>
+
+        </select>
+
+        <label for="expense-category">Expense Category</label>
+
+        <select id="expense-category" required
+            style="display:block;width:100%;padding:13px;margin:10px 0 20px;border:1px solid #ddd;border-radius:8px;">
+
+            <option value="">Select category</option>
+            <option value="transportation">Transportation</option>
+            <option value="food">Food</option>
+            <option value="hotel">Hotel</option>
+            <option value="other">Other</option>
+
+        </select>
+
+        <label for="expense-amount">Expense Amount</label>
+
+        <input type="number"
+            id="expense-amount"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter amount"
+            required
+            style="display:block;width:100%;padding:13px;margin:10px 0 25px;border:1px solid #ddd;border-radius:8px;">
+
+        <button type="submit"
+            style="background:#2563eb;color:white;border:0;padding:13px 24px;border-radius:8px;cursor:pointer;">
+            Calculate Reimbursement
+        </button>
+
+    </form>
+
+    <div id="reimbursement-result" style="margin-top:25px;"></div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- POLICY MANAGEMENT -->
+<!-- ================================================= -->
+
+{% elif active_page == "policies" %}
+
+<div class="page-heading">
+    <h1>Policy Management</h1>
+    <p>Browse and review corporate travel policy documents.</p>
+</div>
+
+<div class="placeholder-card" style="display:block;text-align:left;">
+
+    <h2>Company Policy Documents</h2>
+
+    <p style="color:#64748b;margin:10px 0 25px;">
+        Select a policy to view its complete contents.
+    </p>
+
+    <div id="policy-list">
+        Loading policies...
+    </div>
+
+    <div id="policy-content" style="margin-top:25px;"></div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ANALYTICS -->
+<!-- ================================================= -->
+
+{% elif active_page == "analytics" %}
+
+<div class="page-heading">
+    <h1>Analytics & Reports</h1>
+    <p>Monitor corporate travel operations and policy performance.</p>
+</div>
+
+<div style="background:#eff6ff;border:1px solid #bfdbfe;padding:15px;border-radius:10px;margin-bottom:25px;">
+
+    <strong style="color:#1d4ed8;">Analytics information</strong>
+
+    <p style="color:#475569;margin-top:5px;font-size:13px;">
+        Analytics metrics will be calculated from actual travel and reimbursement records.
+    </p>
+
+</div>
+
+<div class="analytics-grid">
+
+    <div class="analytics-card">
+        <span>Total Travel Requests</span>
+        <h2>—</h2>
+        <small>Awaiting analytics integration</small>
+    </div>
+
+    <div class="analytics-card">
+        <span>Approved Requests</span>
+        <h2>—</h2>
+        <small>Awaiting approval records</small>
+    </div>
+
+    <div class="analytics-card">
+        <span>Pending Approvals</span>
+        <h2>—</h2>
+        <small>Awaiting analytics integration</small>
+    </div>
+
+    <div class="analytics-card">
+        <span>Total Reimbursements</span>
+        <h2>—</h2>
+        <small>Awaiting reimbursement records</small>
+    </div>
+
+</div>
+
+<div class="analytics-panel">
+
+    <h2>Travel Spending Overview</h2>
+
+    <p>Monthly expense visualization will appear when transaction records are available.</p>
+
+    <div class="empty-chart">
+        <span>▥</span>
+        <p>No travel expense records available.</p>
+    </div>
+
+</div>
+
+<div class="analytics-panel">
+
+    <h2>Request Status Distribution</h2>
+
+    <div class="empty-chart">
+        <span>◔</span>
+        <p>No approval records available.</p>
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- SETTINGS -->
+<!-- ================================================= -->
+
+{% elif active_page == "settings" %}
+
+<div class="page-heading">
+    <h1>System Settings</h1>
+    <p>Application configuration and system information.</p>
+</div>
+
+<div class="analytics-panel">
+
+    <h2>Application Information</h2>
+
+    <p><strong>Application:</strong> Travel Intelligence</p>
+    <p><strong>Environment:</strong> Demo Mode</p>
+    <p><strong>Backend:</strong> Flask</p>
+    <p><strong>AI Engine:</strong> Gemini with RAG</p>
+    <p><strong>Policy Documents:</strong> 7 documents</p>
+    <p><strong>Database:</strong> SQLite</p>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- OVERVIEW -->
+<!-- ================================================= -->
+
+{% elif active_page == "overview" %}
+
+
+<!-- ================================================= -->
+<!-- OVERVIEW DASHBOARD -->
+<!-- ================================================= -->
+
+
+<div class="overview-page">
+
+    <div class="overview-welcome">
+        <div>
+            <span class="overview-eyebrow">TRAVEL INTELLIGENCE / OVERVIEW</span>
+            <h1>Welcome to Travel Intelligence</h1>
+            <p>Manage corporate travel, employee eligibility and policy compliance from one place.</p>
+        </div>
+
+        <a href="/travel" class="overview-primary-btn">
+            + New Travel Request
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="overview-stats">
+
+        <div class="overview-stat-card">
+            <div class="overview-stat-top">
+                <span>Total Employees</span>
+                <span class="overview-stat-icon">♙</span>
+            </div>
+            <h2>{{ overview.total_employees }}</h2>
+            <p>Employee records unavailable</p>
+        </div>
+
+        <div class="overview-stat-card">
+            <div class="overview-stat-top">
+                <span>Travel Requests</span>
+                <span class="overview-stat-icon">✈</span>
+            </div>
+            <h2>{{ overview.total_requests }}</h2>
+            <p>Awaiting transaction data</p>
+        </div>
+
+        <div class="overview-stat-card">
+            <div class="overview-stat-top">
+                <span>Pending Approvals</span>
+                <span class="overview-stat-icon">◷</span>
+            </div>
+            <h2>{{ overview.pending_approvals }}</h2>
+            <p>Awaiting approval records</p>
+        </div>
+
+        <div class="overview-stat-card">
+            <div class="overview-stat-top">
+                <span>Reimbursements</span>
+                <span class="overview-stat-icon">₹</span>
+            </div>
+            <h2>{{ overview.total_reimbursements }}</h2>
+            <p>Awaiting expense records</p>
+        </div>
+
+    </div>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+
+    <div class="overview-content-grid">
+
+        <div class="overview-panel overview-main-panel">
+
+            <div class="overview-panel-heading">
+                <div>
+                    <h2>Travel Activity</h2>
+                    <p>Recent employee travel requests</p>
+                </div>
+
+                <a href="/travel">View all</a>
+            </div>
+
+            <div class="overview-empty-state">
+                <div class="overview-empty-icon">✈</div>
+                <h3>No travel activity available</h3>
+                <p>Submitted travel requests will appear here.</p>
+                <a href="/travel" class="overview-text-btn">
+                    Create a travel request
+                </a>
+            </div>
+
+        </div>
+
+        <div class="overview-panel">
+
+            <div class="overview-panel-heading">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>Frequently used modules</p>
+                </div>
+            </div>
+
+            <div class="overview-actions">
+
+                <a href="/travel" class="overview-action">
+                    <span class="overview-action-icon blue">✈</span>
+                    <div>
+                        <strong>Travel Requests</strong>
+                        <small>Submit and track business trips</small>
+                    </div>
+                    <span class="overview-arrow">›</span>
+                </a>
+
+                <a href="/employees" class="overview-action">
+                    <span class="overview-action-icon green">♙</span>
+                    <div>
+                        <strong>Employee Eligibility</strong>
+                        <small>Check employee travel eligibility</small>
+                    </div>
+                    <span class="overview-arrow">›</span>
+                </a>
+
+                <a href="/reimbursements" class="overview-action">
+                    <span class="overview-action-icon orange">₹</span>
+                    <div>
+                        <strong>Reimbursements</strong>
+                        <small>Calculate eligible expenses</small>
+                    </div>
+                    <span class="overview-arrow">›</span>
+                </a>
+
+                <a href="/assistant" class="overview-action">
+                    <span class="overview-action-icon purple">✦</span>
+                    <div>
+                        <strong>AI Travel Assistant</strong>
+                        <small>Ask questions about company policies</small>
+                    </div>
+                    <span class="overview-arrow">›</span>
+                </a>
+
+                <a href="/policies" class="overview-action">
+                    <span class="overview-action-icon blue">▤</span>
+                    <div>
+                        <strong>Company Policies</strong>
+                        <small>Browse travel policy documents</small>
+                    </div>
+                    <span class="overview-arrow">›</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SYSTEM INFORMATION -->
+
+    <div class="overview-panel overview-system-panel">
+
+        <div>
+            <h2>System Overview</h2>
+            <p>Current application components and availability.</p>
+        </div>
+
+        <div class="overview-system-grid">
+
+            <div class="overview-system-item">
+                <span class="system-dot"></span>
+                <div>
+                    <strong>Flask Backend</strong>
+                    <small>Application server</small>
+                </div>
+                <span class="system-status">Configured</span>
+            </div>
+
+            <div class="overview-system-item">
+                <span class="system-dot"></span>
+                <div>
+                    <strong>AI Assistant</strong>
+                    <small>Gemini with RAG</small>
+                </div>
+                <span class="system-status">Configured</span>
+            </div>
+
+            <div class="overview-system-item">
+                <span class="system-dot"></span>
+                <div>
+                    <strong>Policy Documents</strong>
+                    <small>Company policy knowledge base</small>
+                </div>
+                <span class="system-status">7 Documents</span>
+            </div>
+
+            <div class="overview-system-item">
+                <span class="system-dot system-dot-warning"></span>
+                <div>
+                    <strong>Transaction Analytics</strong>
+                    <small>Travel and reimbursement records</small>
+                </div>
+                <span class="system-status system-status-warning">Pending Integration</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="overview-panel">
+    <h3>Recent Travel Requests</h3>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Destination</th>
+                <th>Purpose</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for request in overview.recent_requests %}
+            <tr>
+                <td>{{ request.employee }}</td>
+                <td>{{ request.destination }}</td>
+                <td>{{ request.purpose }}</td>
+                <td>{{ request.date }}</td>
+                <td>
+                    <span class="status-badge">
+                        {{ request.status }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+<!-- ================================================= -->
+<!-- JAVASCRIPT -->
+<!-- ================================================= -->
+
+{% block scripts %}
+
+<script>
+
+// =================================================
+// COMMON HELPER FUNCTIONS
+// =================================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+
+    });
+
+}
+
+
+function formatAIResponse(answer) {
+
+    if (typeof answer === "string") {
+        return answer;
+    }
+
+    if (answer === null || answer === undefined) {
+        return "No response received from the assistant.";
+    }
+
+    if (typeof answer === "object") {
+
+        if (typeof answer.answer === "string") {
+            return answer.answer;
+        }
+
+        if (typeof answer.response === "string") {
+            return answer.response;
+        }
+
+        if (typeof answer.message === "string") {
+            return answer.message;
+        }
+
+        return JSON.stringify(answer, null, 2);
+
+    }
+
+    return String(answer);
+
+}
+
+
+// =================================================
+// AI TRAVEL ASSISTANT
+// =================================================
+
+const chatForm = document.getElementById("chat-form");
+
+if (chatForm) {
+
+    chatForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const input = document.getElementById("question");
+        const messages = document.getElementById("chat-messages");
+        const status = document.getElementById("chat-status");
+
+        const question = input.value.trim();
+
+        if (!question) return;
+
+        const userMessage = document.createElement("div");
+
+        userMessage.style.cssText =
+            "background:#dbeafe;padding:15px;border-radius:10px;margin-bottom:15px;";
+
+        userMessage.innerHTML =
+            `<strong>You</strong><p>${escapeHTML(question)}</p>`;
+
+        messages.appendChild(userMessage);
+
+        input.value = "";
+        status.textContent = "Assistant is thinking...";
+
+        try {
+
+            const response = await fetch("/api/ask", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    question: question
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Request failed");
+            }
+
+            const answer = formatAIResponse(data.answer);
+
+            const assistantMessage = document.createElement("div");
+
+            assistantMessage.style.cssText =
+                "background:#f1f5f9;padding:15px;border-radius:10px;margin-bottom:15px;";
+
+            const heading = document.createElement("strong");
+            heading.textContent = "Travel Assistant";
+
+            const paragraph = document.createElement("p");
+            paragraph.style.whiteSpace = "pre-wrap";
+            paragraph.style.overflowWrap = "anywhere";
+            paragraph.textContent = answer;
+
+            assistantMessage.append(heading, paragraph);
+            messages.appendChild(assistantMessage);
+
+            status.textContent = "";
+
+        } catch (error) {
+
+            status.textContent = "Error: " + error.message;
+
+        }
+
+        messages.scrollTop = messages.scrollHeight;
+
+    });
+
+}
+
+
+// =================================================
+// EMPLOYEE ELIGIBILITY
+// =================================================
+
+const eligibilityForm = document.getElementById("eligibility-form");
+
+if (eligibilityForm) {
+
+    eligibilityForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const employeeId =
+            document.getElementById("employee-id").value.trim();
+
+        const resultDiv =
+            document.getElementById("eligibility-result");
+
+        resultDiv.textContent = "Checking eligibility...";
+
+        try {
+
+            const response = await fetch("/api/eligibility", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    employee_id: employeeId
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Eligibility check failed");
+            }
+
+            const result = data.result || {};
+
+            const status = result.status || "Unknown";
+
+            const message =
+                result.message || "No additional information.";
+
+            let statusColor = "#64748b";
+
+            if (status === "Eligible") {
+                statusColor = "#16a34a";
+            } else if (status === "Approval Required") {
+                statusColor = "#d97706";
+            } else if (status === "Not Eligible") {
+                statusColor = "#dc2626";
+            }
+
+            resultDiv.innerHTML = `
+
+                <div style="padding:20px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">
+
+                    <h3>Eligibility Result</h3>
+
+                    <p style="margin-top:15px;">
+                        <strong>Employee ID:</strong>
+                        ${escapeHTML(result.employee_id || employeeId)}
+                    </p>
+
+                    <p style="margin-top:10px;">
+                        <strong>Status:</strong>
+                        <span style="color:${statusColor};font-weight:700;">
+                            ${escapeHTML(status)}
+                        </span>
+                    </p>
+
+                    <p style="margin-top:10px;">
+                        ${escapeHTML(message)}
+                    </p>
+
+                </div>
+
+            `;
+
+        } catch (error) {
+
+            resultDiv.textContent = error.message;
+
+        }
+
+    });
+
+}
+
+
+// =================================================
+// TRAVEL REQUEST SUBMISSION
+// =================================================
+
+const travelForm = document.getElementById("travel-form");
+
+if (travelForm) {
+
+    travelForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const requestData = {
+
+            employee_id:
+                document.getElementById("travel-employee-id").value.trim(),
+
+            destination:
+                document.getElementById("travel-destination").value.trim(),
+
+            country:
+                document.getElementById("travel-country").value,
+
+            amount:
+                document.getElementById("travel-amount").value,
+
+            purpose:
+                document.getElementById("travel-purpose").value.trim(),
+
+            travel_date:
+                document.getElementById("travel-date").value || null
+
+        };
+
+        const resultDiv =
+            document.getElementById("travel-result");
+
+        resultDiv.textContent = "Submitting request...";
+
+        try {
+
+            const response = await fetch("/api/travel-requests", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(requestData)
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to submit request.");
+            }
+
+            resultDiv.textContent =
+                `Request #${data.request_id} submitted successfully. Status: ${data.status}`;
+
+            travelForm.reset();
+
+            await loadTravelRequests();
+
+        } catch (error) {
+
+            resultDiv.textContent = "Error: " + error.message;
+
+        }
+
+    });
+
+}
+
+
+// =================================================
+// LOAD TRAVEL REQUEST HISTORY
+// =================================================
+
+async function loadTravelRequests() {
+
+    const list = document.getElementById("travel-request-list");
+
+    if (!list) return;
+
+    try {
+
+        const response = await fetch("/api/travel-requests");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Could not load travel requests.");
+        }
+
+        if (!data.requests || data.requests.length === 0) {
+
+            list.textContent = "No travel requests submitted yet.";
+
+            return;
+
+        }
+
+        const table = document.createElement("table");
+
+        table.innerHTML = `
+
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Employee</th>
+                    <th>Destination</th>
+                    <th>Country</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody></tbody>
+
+        `;
+
+        const tbody = table.querySelector("tbody");
+
+        data.requests.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            [
+
+                item.request_id,
+                item.employee_id,
+                item.destination,
+                item.country,
+                item.amount,
+                item.status
+
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value ?? "";
+
+                row.appendChild(cell);
+
+            });
+
+            tbody.appendChild(row);
+
+        });
+
+        list.replaceChildren(table);
+
+    } catch (error) {
+
+        list.textContent = error.message;
+
+    }
+
+}
+
+loadTravelRequests();
+
+
+// =================================================
+// REIMBURSEMENT CALCULATOR
+// =================================================
+
+const reimbursementForm =
+    document.getElementById("reimbursement-form");
+
+if (reimbursementForm) {
+
+    reimbursementForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const payload = {
+
+            employee_id:
+                document.getElementById("reimbursement-employee").value.trim(),
+
+            country:
+                document.getElementById("reimbursement-country").value,
+
+            category:
+                document.getElementById("expense-category").value,
+
+            amount:
+                Number(document.getElementById("expense-amount").value)
+
+        };
+
+        const resultDiv =
+            document.getElementById("reimbursement-result");
+
+        resultDiv.textContent = "Calculating reimbursement...";
+
+        try {
+
+            const response = await fetch("/api/reimbursement", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(payload)
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Calculation failed");
+            }
+
+            const result = document.createElement("pre");
+
+            result.style.cssText = `
+                white-space:pre-wrap;
+                overflow-wrap:anywhere;
+                background:#f8fafc;
+                padding:20px;
+                border-radius:10px;
+                line-height:1.7;
+                font-family:inherit;
+            `;
+
+            result.textContent =
+                JSON.stringify(data.result, null, 2);
+
+            resultDiv.replaceChildren(result);
+
+        } catch (error) {
+
+            resultDiv.textContent = "Error: " + error.message;
+
+        }
+
+    });
+
+}
+
+
+// =================================================
+// POLICY MANAGEMENT
+// =================================================
+
+const policyList = document.getElementById("policy-list");
+
+if (policyList) {
+
+    async function loadPolicies() {
+
+        try {
+
+            const response = await fetch("/api/policies");
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to load policies");
+            }
+
+            policyList.replaceChildren();
+
+            data.policies.forEach(policy => {
+
+                const button = document.createElement("button");
+
+                button.textContent = "📄 " + policy.name;
+
+                button.style.cssText = `
+                    display:block;
+                    width:100%;
+                    text-align:left;
+                    padding:16px;
+                    margin-bottom:10px;
+                    border:1px solid #e2e8f0;
+                    border-radius:8px;
+                    background:white;
+                    cursor:pointer;
+                    font-size:14px;
+                `;
+
+                button.addEventListener("click", function() {
+                    viewPolicy(policy.filename);
+                });
+
+                policyList.appendChild(button);
+
+            });
+
+            if (data.policies.length === 0) {
+                policyList.textContent = "No policy documents found.";
+            }
+
+        } catch (error) {
+
+            policyList.textContent = error.message;
+
+        }
+
+    }
+
+
+    async function viewPolicy(filename) {
+
+        const contentDiv =
+            document.getElementById("policy-content");
+
+        if (!contentDiv) return;
+
+        contentDiv.textContent = "Loading policy...";
+
+        try {
+
+            const response = await fetch(
+                "/api/policies/" + encodeURIComponent(filename)
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to load policy");
+            }
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = data.filename
+                .replace(".txt", "")
+                .replaceAll("_", " ");
+
+            const content = document.createElement("pre");
+
+            content.textContent = data.content;
+
+            content.style.cssText = `
+                white-space:pre-wrap;
+                overflow-wrap:anywhere;
+                background:#f8fafc;
+                padding:22px;
+                margin-top:15px;
+                border-radius:10px;
+                line-height:1.8;
+                font-family:inherit;
+                font-size:13px;
+            `;
+
+            contentDiv.replaceChildren(heading, content);
+
+        } catch (error) {
+
+            contentDiv.textContent = error.message;
+
+        }
+
+    }
+
+    loadPolicies();
+
+}
+
+</script>
+
+{% endblock %}
